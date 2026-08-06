@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capital Leaf | Creative Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #0076c1; --accent: #ffead0; --accent-glow: rgba(255, 234, 208, 0.35);
+            --text-main: #ffffff; --text-muted: #e2f1ff; 
+            --glass-bg: rgba(255, 255, 255, 0.08); --glass-bg-hover: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.35); --glass-border-hover: rgba(255, 234, 208, 0.8);
+            --glass-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(0, 0, 0, 0.1) 100%);
+            --glass-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+        }
+        body.light-mode {
+            --bg-deep: #f0f6fc; --accent: #0076c1; --accent-glow: rgba(0, 118, 193, 0.2);
+            --text-main: #111111; --text-muted: #555555;
+            --glass-bg: rgba(255, 255, 255, 0.7); --glass-bg-hover: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 118, 193, 0.2); --glass-border-hover: rgba(0, 118, 193, 0.5);
+            --glass-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", "Helvetica Neue", Arial, sans-serif; 
+            font-weight: 600; background-color: #005a99; color: var(--text-main); overflow-x: hidden; transition: background-color 0.3s ease, color 0.3s ease; 
+        }
+        body.light-mode { background-color: #dbeaf8; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Syne', sans-serif; }
+        
+        @keyframes appleAppearExaggerated {
+            0% { opacity: 0; transform: translateY(60px) scale(0.85); filter: blur(14px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+        }
+        .apple-fade-in { animation: appleAppearExaggerated 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .apple-fade-in-delayed { opacity: 0; animation: appleAppearExaggerated 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; }
+
+        .video-background {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; z-index: -10;
+        }
+        .video-background video {
+            width: 100vw; height: 100vh; object-fit: cover; filter: blur(24px) brightness(0.9); transform: scale(1.2); 
+        }
+        .video-overlay {
+            position: absolute; inset: 0; background: rgba(0, 90, 153, 0.45); z-index: -5;
+        }
+        body.light-mode .video-overlay { background: rgba(240, 246, 252, 0.55); }
+
+        header { 
+            position: fixed; top: 0; left: 0; width: 100%; background: var(--glass-bg); backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); z-index: 1000; 
+            display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 5%; box-shadow: 0 4px 20px rgba(0,0,0,0.1); 
+        }
+        .nav-right-group { display: flex; align-items: center; gap: 2.2rem; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; align-items: center; position: relative; }
+        .nav-links li a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 1rem; transition: color 0.3s; display: inline-block; padding-bottom: 4px; position: relative; z-index: 1002; }
+        .nav-links li a:hover { color: var(--accent); }
+        
+        .nav-indicator { position: absolute; bottom: 0px; left: 0; height: 3px; background-color: var(--accent); border-radius: 50px; transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1); pointer-events: none; box-shadow: 0 0 12px var(--accent); z-index: 1003; }
+
+        /* LOGO ESTÁNDAR Y FUNCIONAL */
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer; position: relative; padding: 5px 0; z-index: 1002; }
+        .logo-icon { width: 48px; height: 48px; object-fit: contain; opacity: 1; transform: translateX(0) scale(1); animation: float-leaf 3.5s ease-in-out infinite; transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .logo-text-wrapper { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease; display: flex; align-items: center; }
+        .logo-text-wrapper img { height: 42px; width: auto; object-fit: contain; display: block; }
+        
+        .logo-container:hover .logo-icon, .logo-container.active-logo .logo-icon { opacity: 0; transform: translateX(-15px) scale(0.8); animation: none; }
+        .logo-container:hover .logo-text-wrapper, .logo-container.active-logo .logo-text-wrapper { max-width: 500px; opacity: 1; }
+
+        @keyframes float-leaf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .social-nav { display: flex; gap: 10px; align-items: center; }
+        .social-nav a { width: 38px; height: 38px; background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); text-decoration: none; transition: all 0.3s ease; font-size: 1rem; }
+        .social-nav a:hover { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); transform: translateY(-2px); }
+
+        .theme-toggle-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; }
+        .theme-toggle-btn:hover { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); transform: translateY(-2px); }
+
+        .hero { min-height: 90vh; display: flex; align-items: center; justify-content: space-between; padding: 10rem 8% 5rem; position: relative; z-index: 10; gap: 4rem; }
+        .hero-content { max-width: 620px; }
+        .hero-badge { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); color: var(--accent); padding: 0.6rem 1.2rem; border-radius: 50px; font-size: 0.95rem; font-weight: 600; margin-bottom: 1.8rem; display: inline-flex; align-items: center; gap: 10px; }
+        .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(3.2rem, 5vw, 5.2rem); line-height: 1.1; font-weight: 800; margin-bottom: 1.8rem; letter-spacing: -2px; }
+        .hero h1 span { color: var(--accent); text-shadow: 0 0 25px var(--accent-glow); }
+        .hero p { font-size: 1.25rem; color: var(--text-muted); margin-bottom: 3rem; font-weight: 600; line-height: 1.7; }
+        .btn-group { display: flex; gap: 1.5rem; }
+        .btn-primary { background-color: var(--accent); color: var(--bg-deep); padding: 1rem 2.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 1.05rem; box-shadow: 0 0 25px var(--accent-glow); transition: 0.3s; border: none; cursor: pointer; position: relative; z-index: 11; }
+        .btn-primary:hover { transform: translateY(-3px); background-color: var(--text-main); }
+        .btn-secondary { color: var(--text-main); padding: 1rem 2.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 1.05rem; background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); transition: 0.3s; position: relative; z-index: 11; }
+        .btn-secondary:hover { background: var(--glass-bg-hover); }
+
+        .hero-visual { width: 400px; min-height: 440px; background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 30px; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; padding: 3rem 2.5rem; position: relative; overflow: hidden; box-shadow: var(--glass-shadow); cursor: pointer; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); z-index: 11; }
+        .hero-visual:hover { border-color: var(--glass-border-hover); transform: translateY(-8px); }
+        .visual-preview { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; transition: opacity 0.4s ease; }
+        .visual-preview img { width: 100px; height: 100px; object-fit: contain; margin-bottom: 1.5rem; animation: float 4s ease-in-out infinite; }
+        .visual-preview h3 { font-family: 'Syne', sans-serif; font-size: 1.6rem; margin-bottom: 0.8rem; }
+        .visual-preview p { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.8rem; font-weight: 600; }
+        .expand-hint { background: var(--accent-glow); border: 1px solid var(--glass-border); color: var(--accent); padding: 0.5rem 1.2rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 8px; }
+        .visual-expanded { position: absolute; inset: 0; background: var(--glass-bg-hover); backdrop-filter: blur(25px); padding: 3rem; display: flex; flex-direction: column; justify-content: center; text-align: left; opacity: 0; pointer-events: none; transform: scale(0.95); transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); z-index: 20; }
+        .hero-visual.expanded .visual-preview { opacity: 0; pointer-events: none; }
+        .hero-visual.expanded .visual-expanded { opacity: 1; pointer-events: auto; transform: scale(1); }
+        .visual-expanded h4 { font-family: 'Syne', sans-serif; font-size: 1.5rem; color: var(--accent); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px; }
+        .visual-expanded ul { list-style: none; display: flex; flex-direction: column; gap: 1rem; font-size: 1.05rem; color: var(--text-muted); font-weight: 600; }
+        .visual-expanded ul li { display: flex; align-items: center; gap: 12px; }
+        .visual-expanded ul li i { color: var(--accent); font-size: 0.9rem; }
+        .close-expanded { position: absolute; top: 20px; right: 25px; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; z-index: 25; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .brands-section { padding: 4.5rem 0; background: var(--glass-bg); backdrop-filter: blur(15px); border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); overflow: hidden; position: relative; margin-top: 3rem; z-index: 10; }
+        .brands-title { text-align: center; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 3px; color: var(--text-muted); margin-bottom: 2.5rem; font-weight: 600; font-family: 'Syne', sans-serif; }
+        .marquee-container { display: flex; width: 100%; overflow: hidden; position: relative; }
+        .marquee-track { display: flex; gap: 5rem; align-items: center; white-space: nowrap; will-change: transform; }
+        .brand-item { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; display: flex; align-items: center; gap: 12px; text-decoration: none; transition: color 0.3s ease; }
+        .brand-item:hover { color: var(--accent); }
+        .brand-item i { font-size: 1.4rem; color: var(--accent); opacity: 0.9; }
+
+        .manifesto-section { padding: 8rem 8%; max-width: 1100px; margin: 0 auto; text-align: center; position: relative; z-index: 10; }
+        .manifesto-card { background: var(--glass-bg); backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 35px; padding: 5rem 4rem; box-shadow: var(--glass-shadow); position: relative; overflow: hidden; }
+        .manifesto-card h2 { font-family: 'Syne', sans-serif; font-size: clamp(2.4rem, 3.5vw, 3.4rem); font-weight: 800; margin-bottom: 2rem; letter-spacing: -1px; }
+        .manifesto-card h2 span { color: var(--accent); }
+        .manifesto-card p { font-size: 1.3rem; color: var(--text-muted); line-height: 1.9; font-weight: 600; max-width: 850px; margin: 0 auto; }
+        .manifesto-badges { display: flex; justify-content: center; gap: 2rem; margin-top: 3rem; flex-wrap: wrap; }
+        .m-badge { background: var(--accent-glow); border: 1px solid var(--glass-border); color: var(--accent); padding: 0.8rem 1.8rem; border-radius: 50px; font-size: 1.05rem; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; }
+
+        footer { border-top: 1px solid var(--glass-border); padding: 3.5rem 8%; text-align: center; color: var(--text-muted); font-size: 1.05rem; font-weight: 600; margin-top: 5rem; background: var(--glass-bg); backdrop-filter: blur(15px); }
+        @media (max-width: 1100px) { header { display: flex; justify-content: space-between; } .nav-right-group { display: none; } }
+    </style>
+    <script>
+        if (localStorage.getItem('capitalLeafTheme') === 'light') {
+            window.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('light-mode');
+                const logoLeaf = document.getElementById('logoLeaf');
+                const logoText = document.getElementById('logoText');
+                const themeIcon = document.getElementById('themeIcon');
+                if(logoLeaf) logoLeaf.src = "hoja de maple azul.jpg";
+                if(logoText) logoText.src = "logo capital leaf oscuro.png";
+                if(themeIcon) { themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun'); }
+            });
+        }
+    </script>
+</head>
+<body>
+    <audio autoplay loop>
+        <source src="neverender.wav" type="audio/mp3">
+        Tu navegador no soporta elementos de audio.
+    </audio>
+
+    <div class="video-background">
+        <video autoplay muted loop playsinline>
+            <source src="video fondo.mp4" type="video/mp4">
+            Tu navegador no soporta videos HTML5.
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo-wrapper">
+            <a href="index.html" class="logo-container" id="logoContainer" title="Capital Leaf">
+                <img src="hoja de mpale roja.png" alt="Maple Leaf" class="logo-icon" id="logoLeaf">
+                <div class="logo-text-wrapper">
+                    <img src="letras capital leaf logo pagina.png" alt="Capital Leaf Co" id="logoText">
+                </div>
+            </a>
+        </div>
+        <div class="nav-right-group">
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active">Inicio</a></li>
+                    <li><a href="historia.html">Nuestra Historia</a></li>
+                    <li><a href="servicios.html">Servicios</a></li>
+                    <li><a href="portafolio.html">Portafolio</a></li>
+                    <li><a href="pedido.html">Realizar Pedido</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                    <li><a href="cbeats.html">CBeats</a></li>
+                </ul>
+            </nav>
+            <div class="social-nav">
+                <a href="https://www.instagram.com/capital_leaf.co?igsh=eXFva3A1MXcycjZo&utm_source=qr" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.facebook.com/share/1FZAsnntvP/?mibextid=wwXIfr" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Cambiar Modo"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+        </div>
+        <div class="nav-indicator" id="navIndicator"></div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content apple-fade-in">
+            <div class="hero-badge"><i class="fa-solid fa-bolt"></i> Diseño Vanguardista & Identidad</div>
+            <h1>Donde la creatividad cobra <span>vida propia</span>.</h1>
+            <p>Somos un estudio especializado en dar alma, estructura y presencia visual a marcas que buscan trascender los límites convencionales.</p>
+            <div class="btn-group">
+                <a href="portafolio.html" class="btn-primary">Explorar Trabajo</a>
+                <a href="servicios.html" class="btn-secondary">Conocer Servicios</a>
+            </div>
+        </div>
+        
+        <div class="hero-visual apple-fade-in-delayed" id="expandableCard">
+            <div class="visual-preview">
+                <img src="hoja de mpale roja.png" alt="Maple Leaf">
+                <h3>Capital Leaf Core</h3>
+                <p>Estrategia visual y branding impulsados por la precisión y el detalle.</p>
+                <span class="expand-hint"><i class="fa-solid fa-expand"></i> Expandir</span>
+            </div>
+            <div class="visual-expanded">
+                <button class="close-expanded" id="closeCard"><i class="fa-solid fa-xmark"></i></button>
+                <h4><i class="fa-solid fa-seedling"></i> El Núcleo de Capital Leaf</h4>
+                <ul>
+                    <li><i class="fa-solid fa-circle-check"></i> <strong>Estrategia Visual:</strong> Traducción de conceptos abstractos.</li>
+                    <li><i class="fa-solid fa-circle-check"></i> <strong>Precisión Creativa:</strong> Cuidado extremo en detalles tipográficos.</li>
+                    <li><i class="fa-solid fa-circle-check"></i> <strong>Conexión Humana:</strong> Confianza y cercanía real con tu audiencia.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- BANNER DE MARCAS -->
+    <div class="brands-section">
+        <p class="brands-title">Marcas e instituciones que confían en nuestra visión</p>
+        <div class="marquee-container" id="marqueeContainer">
+            <div class="marquee-track" id="marqueeTrack">
+                <a href="https://example.com/ecosphere" target="_blank" class="brand-item"><i class="fa-solid fa-leaf"></i> ECOSPHERE</a>
+                <a href="https://example.com/nexus" target="_blank" class="brand-item"><i class="fa-solid fa-bolt"></i> NEXUS TECH</a>
+                <a href="https://example.com/aura" target="_blank" class="brand-item"><i class="fa-solid fa-seedling"></i> AURA BOTANICAL</a>
+                <a href="https://example.com/velvet" target="_blank" class="brand-item"><i class="fa-solid fa-gem"></i> VELVET STUDIO</a>
+                <a href="https://example.com/vanguard" target="_blank" class="brand-item"><i class="fa-solid fa-globe"></i> GLOBAL VANGUARD</a>
+                <a href="https://example.com/lumina" target="_blank" class="brand-item"><i class="fa-solid fa-feather"></i> LUMINA CREATIVE</a>
+                <a href="https://example.com/ecosphere" target="_blank" class="brand-item"><i class="fa-solid fa-leaf"></i> ECOSPHERE</a>
+                <a href="https://example.com/nexus" target="_blank" class="brand-item"><i class="fa-solid fa-bolt"></i> NEXUS TECH</a>
+                <a href="https://example.com/aura" target="_blank" class="brand-item"><i class="fa-solid fa-seedling"></i> AURA BOTANICAL</a>
+                <a href="https://example.com/velvet" target="_blank" class="brand-item"><i class="fa-solid fa-gem"></i> VELVET STUDIO</a>
+                <a href="https://example.com/vanguard" target="_blank" class="brand-item"><i class="fa-solid fa-globe"></i> GLOBAL VANGUARD</a>
+                <a href="https://example.com/lumina" target="_blank" class="brand-item"><i class="fa-solid fa-feather"></i> LUMINA CREATIVE</a>
+            </div>
+        </div>
+    </div>
+
+    <section class="manifesto-section">
+        <div class="manifesto-card">
+            <h2>Hacemos que tu marca <span>conecte de verdad</span></h2>
+            <p>En <strong>Capital Leaf</strong> no nos gustan los moldes aburridos ni las ideas repetidas. Nuestra misión es simple: transformar proyectos comunes en experiencias visuales memorables.</p>
+            <div class="manifesto-badges">
+                <span class="m-badge"><i class="fa-solid fa-fire"></i> 100% Originales</span>
+                <span class="m-badge"><i class="fa-solid fa-eye"></i> Impacto Visual Real</span>
+                <span class="m-badge"><i class="fa-solid fa-heart"></i> Pasión por el Detalle</span>
+            </div>
+        </div>
+    </section>
+
+    <footer><p>&copy; 2026 Capital Leaf Studio. Todos los derechos reservados.</p></footer>
+
+    <script>
+        // Funcionalidad táctil / de clic para alternar la animación interactiva del logo sin bloquear la redirección
+        const logoContainer = document.getElementById('logoContainer');
+        logoContainer.addEventListener('click', (e) => {
+            // Permite alternar la clase si se desea ver la animación, pero el enlace sigue funcionando nativamente al navegar
+            if (!logoContainer.classList.contains('active-logo')) {
+                e.preventDefault();
+                logoContainer.classList.add('active-logo');
+            }
+        });
+
+        // Animación de estiramiento horizontal sutil al hacer scroll
+        let lastScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        let scaleTimer = null;
+
+        window.addEventListener('scroll', () => {
+            let st = window.pageYOffset || document.documentElement.scrollTop;
+            let scrollDiff = st - lastScrollTop;
+            let scaleXValue = 1 + Math.min(Math.abs(scrollDiff) * 0.0015, 0.04); 
+
+            const stretchyElements = document.querySelectorAll('.hero, .brands-section, .manifesto-section');
+            stretchyElements.forEach(el => {
+                el.style.transform = `scaleX(${scaleXValue})`;
+                el.style.transition = 'transform 0.1s ease-out';
+            });
+
+            clearTimeout(scaleTimer);
+            scaleTimer = setTimeout(() => {
+                stretchyElements.forEach(el => {
+                    el.style.transform = 'scaleX(1)';
+                    el.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+                });
+            }, 80);
+
+            lastScrollTop = st <= 0 ? 0 : st;
+        }, false);
+
+        const track = document.getElementById('marqueeTrack');
+        let scrollPos = parseFloat(localStorage.getItem('marqueeScrollPos')) || 0;
+        const speed = 0.8;
+
+        function step() {
+            const halfWidth = track.scrollWidth / 2;
+            scrollPos += speed;
+            if (scrollPos >= halfWidth) { scrollPos = 0; }
+            track.style.transform = `translateX(-${scrollPos}px)`;
+            localStorage.setItem('marqueeScrollPos', scrollPos);
+            requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+
+        const expandableCard = document.getElementById('expandableCard');
+        const closeCard = document.getElementById('closeCard');
+        expandableCard.addEventListener('click', () => expandableCard.classList.add('expanded'));
+        closeCard.addEventListener('click', (e) => { e.stopPropagation(); expandableCard.classList.remove('expanded'); });
+
+        const indicator = document.getElementById('navIndicator');
+        const allNavLinks = document.querySelectorAll('.nav-links a');
+        const headerEl = document.querySelector('header');
+        function updateIndicator(el) {
+            const headerRect = headerEl.getBoundingClientRect();
+            const linkRect = el.getBoundingClientRect();
+            indicator.style.left = `${linkRect.left - headerRect.left}px`;
+            indicator.style.width = `${linkRect.width}px`;
+            indicator.style.bottom = `0px`;
+        }
+        const activeLink = document.querySelector('.nav-links a.active');
+        if (activeLink) setTimeout(() => updateIndicator(activeLink), 50);
+        allNavLinks.forEach(link => {
+            link.addEventListener('mouseenter', (e) => updateIndicator(e.target));
+            link.addEventListener('mouseleave', () => { if (activeLink) updateIndicator(activeLink); });
+        });
+
+        const themeToggle = document.getElementById('themeToggle');
+        const logoLeaf = document.getElementById('logoLeaf');
+        const logoText = document.getElementById('logoText');
+        const themeIcon = document.getElementById('themeIcon');
+        if (localStorage.getItem('capitalLeafTheme') === 'light') {
+            window.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('light-mode');
+                if(logoLeaf) logoLeaf.src = "hoja de maple azul.jpg";
+                if(logoText) logoText.src = "logo capital leaf oscuro.png";
+                if(themeIcon) { themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun'); }
+            });
+        }
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            if (document.body.classList.contains('light-mode')) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                logoLeaf.src = "hoja de maple azul.png";
+                logoText.src = "logo capital leaf oscuro.png";
+                localStorage.setItem('capitalLeafTheme', 'light');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                logoLeaf.src = "hoja de mpale roja.png";
+                logoText.src = "letras capital leaf logo pagina.png";
+                localStorage.setItem('capitalLeafTheme', 'dark');
+            }
+            if (activeLink) setTimeout(() => updateIndicator(activeLink), 100);
+        });
+    </script>
+</body>
+</html>

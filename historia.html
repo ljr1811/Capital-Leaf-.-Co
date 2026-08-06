@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia | Capital Leaf</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #0076c1; --accent: #ffead0; --accent-glow: rgba(255, 234, 208, 0.35);
+            --text-main: #ffffff; --text-muted: #e2f1ff; 
+            --glass-bg: rgba(255, 255, 255, 0.08); --glass-bg-hover: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.35); --glass-border-hover: rgba(255, 234, 208, 0.8);
+            --glass-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+        }
+        body.light-mode {
+            --bg-deep: #f0f6fc; --accent: #0076c1; --accent-glow: rgba(0, 118, 193, 0.2);
+            --text-main: #111111; --text-muted: #555555;
+            --glass-bg: rgba(255, 255, 255, 0.7); --glass-bg-hover: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 118, 193, 0.2); --glass-border-hover: rgba(0, 118, 193, 0.5);
+            --glass-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", "Helvetica Neue", Arial, sans-serif; 
+            font-weight: 600; 
+            background-color: #005a99; 
+            color: var(--text-main); 
+            overflow-x: hidden; 
+            transition: background-color 0.3s ease, color 0.3s ease; 
+        }
+        body.light-mode { background-color: #dbeaf8; }
+        
+        h1, h2, h3, h4, h5, h6 { font-family: 'Syne', sans-serif; }
+        
+        @keyframes appleAppearExaggerated {
+            0% { opacity: 0; transform: translateY(60px) scale(0.85); filter: blur(14px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+        }
+        .apple-fade-in { animation: appleAppearExaggerated 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        header { 
+            position: fixed; top: 0; left: 0; width: 100%; background: var(--glass-bg); backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); z-index: 1000; 
+            display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 5%; box-shadow: 0 4px 20px rgba(0,0,0,0.1); 
+        }
+        .nav-right-group { display: flex; align-items: center; gap: 2.2rem; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; align-items: center; position: relative; }
+        .nav-links li a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 1rem; transition: color 0.3s; display: inline-block; padding-bottom: 4px; position: relative; z-index: 1002; }
+        .nav-links li a:hover { color: var(--accent); }
+        
+        .nav-indicator { position: absolute; bottom: 0px; left: 0; height: 3px; background-color: var(--accent); border-radius: 50px; transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1); pointer-events: none; box-shadow: 0 0 12px var(--accent); z-index: 1003; }
+
+        /* LOGO INTERACTIVO */
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer; position: relative; padding: 5px 0; z-index: 1002; }
+        .logo-icon { width: 48px; height: 48px; object-fit: contain; opacity: 1; transform: translateX(0) scale(1); animation: float-leaf 3.5s ease-in-out infinite; transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .logo-text-wrapper { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease; display: flex; align-items: center; }
+        .logo-text-wrapper img { height: 42px; width: auto; object-fit: contain; display: block; }
+        
+        .logo-container:hover .logo-icon, .logo-container.active-logo .logo-icon { opacity: 0; transform: translateX(-15px) scale(0.8); animation: none; }
+        .logo-container:hover .logo-text-wrapper, .logo-container.active-logo .logo-text-wrapper { max-width: 500px; opacity: 1; }
+
+        @keyframes float-leaf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .social-nav { display: flex; gap: 10px; align-items: center; }
+        .social-nav a { width: 38px; height: 38px; background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); text-decoration: none; transition: all 0.3s ease; font-size: 1rem; }
+        .social-nav a:hover { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); transform: translateY(-2px); }
+
+        .theme-toggle-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; }
+        .theme-toggle-btn:hover { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); transform: translateY(-2px); }
+
+        /* CONTENIDO DE LA HISTORIA */
+        .main-content { padding: 13rem 8% 5rem; display: flex; justify-content: center; }
+        .story-container { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 4.5rem 4rem; max-width: 950px; width: 100%; box-shadow: var(--glass-shadow); transition: background 0.3s ease, border 0.3s ease; }
+        .story-container h2 { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; margin-bottom: 2rem; letter-spacing: -1px; line-height: 1.1; color: var(--text-main); }
+        .story-container h2 span { color: var(--accent); text-shadow: 0 0 25px var(--accent-glow); }
+        .story-text { font-size: 1.15rem; color: var(--text-muted); line-height: 1.9; font-weight: 600; display: flex; flex-direction: column; gap: 1.5rem; }
+        .story-text p strong { color: var(--text-main); font-weight: 600; }
+
+        footer { border-top: 1px solid var(--glass-border); padding: 3.5rem 8%; text-align: center; color: var(--text-muted); font-size: 1.05rem; font-weight: 600; background: var(--glass-bg); backdrop-filter: blur(15px); margin-top: 5rem; }
+
+        @media (max-width: 1100px) { header { display: flex; justify-content: space-between; } .nav-right-group { display: none; } }
+    </style>
+    <script>
+        if (localStorage.getItem('capitalLeafTheme') === 'light') {
+            window.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('light-mode');
+                const logoLeaf = document.getElementById('logoLeaf');
+                const logoText = document.getElementById('logoText');
+                const themeIcon = document.getElementById('themeIcon');
+                if(logoLeaf) logoLeaf.src = "hoja de maple azul.jpg";
+                if(logoText) logoText.src = "logo capital leaf oscuro.png";
+                if(themeIcon) { themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun'); }
+            });
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="logo-wrapper">
+            <a href="index.html" class="logo-container" id="logoContainer" title="Capital Leaf">
+                <img src="hoja de mpale roja.png" alt="Maple Leaf" class="logo-icon" id="logoLeaf">
+                <div class="logo-text-wrapper">
+                    <img src="letras capital leaf logo pagina.png" alt="Capital Leaf Co" id="logoText">
+                </div>
+            </a>
+        </div>
+        <div class="nav-right-group">
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="historia.html" class="active">Nuestra Historia</a></li>
+                    <li><a href="servicios.html">Servicios</a></li>
+                    <li><a href="portafolio.html">Portafolio</a></li>
+                    <li><a href="pedido.html">Realizar Pedido</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                    <li><a href="cbeats.html">CBeats</a></li>
+                </ul>
+            </nav>
+            <div class="social-nav">
+                <a href="https://www.instagram.com/capital_leaf.co?igsh=eXFva3A1MXcycjZo&utm_source=qr" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.facebook.com/share/1FZAsnntvP/?mibextid=wwXIfr" target="_blank" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Cambiar Modo"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+        </div>
+        <div class="nav-indicator" id="navIndicator"></div>
+    </header>
+
+    <main class="main-content apple-fade-in">
+        <div class="story-container">
+            <h2>Detrás de cada gran proyecto hay una <span>chispa</span>.</h2>
+            <div class="story-text">
+                <p>Y la de Capital Leaf encendió con una convicción muy clara: el poder de brindar las mejores ideas para transformar la realidad de una marca.</p>
+                <p>Nacimos de una profunda pasión por el diseño, pero sobre todo, de un propósito genuino: <strong>ayudar a que las personas y los negocios conecten de verdad con su audiencia</strong>.</p>
+                <p>Sabemos lo que cuesta construir un negocio desde cero, por eso en Capital Leaf no trabajamos para las marcas, <strong>trabajamos con ellas</strong>.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer><p>&copy; 2026 Capital Leaf Studio. Todos los derechos reservados.</p></footer>
+
+    <script>
+        const logoContainer = document.getElementById('logoContainer');
+        logoContainer.addEventListener('click', (e) => {
+            if (!logoContainer.classList.contains('active-logo')) {
+                e.preventDefault();
+                logoContainer.classList.add('active-logo');
+            }
+        });
+
+        // Animación de estiramiento horizontal al hacer scroll
+        let lastScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        window.addEventListener('scroll', () => {
+            let st = window.pageYOffset || document.documentElement.scrollTop;
+            let scrollDiff = st - lastScrollTop;
+            let scaleXValue = 1 + Math.min(Math.abs(scrollDiff) * 0.0015, 0.04); 
+            const el = document.querySelector('.main-content');
+            el.style.transform = `scaleX(${scaleXValue})`;
+            el.style.transition = 'transform 0.1s ease-out';
+            setTimeout(() => { el.style.transform = 'scaleX(1)'; el.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)'; }, 80);
+            lastScrollTop = st <= 0 ? 0 : st;
+        });
+
+        const indicator = document.getElementById('navIndicator');
+        const allNavLinks = document.querySelectorAll('.nav-links a');
+        const headerEl = document.querySelector('header');
+        function updateIndicator(el) {
+            const headerRect = headerEl.getBoundingClientRect();
+            const linkRect = el.getBoundingClientRect();
+            indicator.style.left = `${linkRect.left - headerRect.left}px`;
+            indicator.style.width = `${linkRect.width}px`;
+            indicator.style.bottom = `0px`;
+        }
+        const activeLink = document.querySelector('.nav-links a.active');
+        if (activeLink) setTimeout(() => updateIndicator(activeLink), 50);
+        allNavLinks.forEach(link => {
+            link.addEventListener('mouseenter', (e) => updateIndicator(e.target));
+            link.addEventListener('mouseleave', () => { if (activeLink) updateIndicator(activeLink); });
+        });
+
+        // Toggle modo luz/oscuro con cambio dinámico de logos para modo claro
+        const themeToggle = document.getElementById('themeToggle');
+        const logoLeaf = document.getElementById('logoLeaf');
+        const logoText = document.getElementById('logoText');
+        const themeIcon = document.getElementById('themeIcon');
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            if (document.body.classList.contains('light-mode')) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                if(logoLeaf) logoLeaf.src = "hoja de maple azul.png";
+                if(logoText) logoText.src = "logo capital leaf oscuro.png";
+                localStorage.setItem('capitalLeafTheme', 'light');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                if(logoLeaf) logoLeaf.src = "hoja de mpale roja.png";
+                if(logoText) logoText.src = "letras capital leaf logo pagina.png";
+                localStorage.setItem('capitalLeafTheme', 'dark');
+            }
+            if (activeLink) setTimeout(() => updateIndicator(activeLink), 100);
+        });
+    </script>
+</body>
+</html>

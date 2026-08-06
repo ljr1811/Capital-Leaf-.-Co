@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capital Leaf | CBeats</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #0076c1; --accent: #ffead0; --accent-glow: rgba(255, 234, 208, 0.35);
+            --text-main: #ffffff; --text-muted: #e2f1ff; 
+            --glass-bg: rgba(255, 255, 255, 0.08); --glass-bg-hover: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.35); --glass-border-hover: rgba(255, 234, 208, 0.8);
+            --glass-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(0, 0, 0, 0.1) 100%);
+            --glass-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+        }
+        body.light-mode {
+            --bg-deep: #f0f6fc; --accent: #0076c1; --accent-glow: rgba(0, 118, 193, 0.2);
+            --text-main: #111111; --text-muted: #555555;
+            --glass-bg: rgba(255, 255, 255, 0.7); --glass-bg-hover: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 118, 193, 0.2); --glass-border-hover: rgba(0, 118, 193, 0.5);
+            --glass-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(240, 246, 252, 0.5) 100%);
+            --glass-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", "Helvetica Neue", Arial, sans-serif; 
+            font-weight: 600; 
+            background-color: #005a99; 
+            color: var(--text-main); 
+            overflow-x: hidden; 
+            transition: background-color 0.3s ease, color 0.3s ease; 
+        }
+        body.light-mode { background-color: #dbeaf8; }
+        
+        h1, h2, h3, h4, h5, h6 { font-family: 'Syne', sans-serif; }
+        
+        @keyframes appleAppearExaggerated {
+            0% { opacity: 0; transform: translateY(60px) scale(0.85); filter: blur(14px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+        }
+
+        .apple-fade-in { animation: appleAppearExaggerated 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .video-background {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; z-index: -10;
+        }
+        .video-background video {
+            width: 100vw; height: 100vh; object-fit: cover; filter: blur(24px) brightness(0.9); transform: scale(1.2); 
+        }
+        .video-overlay {
+            position: absolute; inset: 0; background: rgba(0, 90, 153, 0.45); z-index: -5;
+        }
+        body.light-mode .video-overlay { background: rgba(240, 246, 252, 0.55); }
+
+        /* HEADER: LOGO IZQUIERDA / MENÚ DERECHA */
+        header { 
+            position: fixed; top: 0; left: 0; width: 100%; background: var(--glass-bg); backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); z-index: 1000; 
+            display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 5%; box-shadow: 0 4px 20px rgba(0,0,0,0.1); 
+        }
+        .nav-right-group { display: flex; align-items: center; gap: 2.2rem; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; position: relative; align-items: center; }
+        .nav-links li a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 1rem; letter-spacing: 0.3px; transition: color 0.3s; display: inline-block; padding-bottom: 4px; z-index: 1002; position: relative; }
+        .nav-links li a:hover { color: var(--accent); }
+        
+        .nav-indicator { position: absolute; bottom: 0px; left: 0; height: 3px; background-color: var(--accent); border-radius: 50px; transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1); pointer-events: none; box-shadow: 0 0 12px var(--accent); }
+        .theme-toggle-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; position: relative; z-index: 1002; }
+        .theme-toggle-btn:hover { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); transform: translateY(-2px); }
+
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer; position: relative; padding: 5px 0; z-index: 1002; }
+        .logo-icon { width: 48px; height: 48px; object-fit: contain; opacity: 1; transform: translateX(0) scale(1); animation: float-leaf 3.5s ease-in-out infinite; transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        .logo-text-wrapper { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease; display: flex; align-items: center; }
+        .logo-text-wrapper img { height: 42px; width: auto; object-fit: contain; display: block; }
+        .logo-container:hover .logo-icon { opacity: 0; transform: translateX(-15px) scale(0.8); animation: none; }
+        .logo-container:hover .logo-text-wrapper { max-width: 500px; opacity: 1; }
+        @keyframes float-leaf { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .social-nav { display: flex; gap: 10px; align-items: center; z-index: 1002; position: relative; }
+        .social-nav a { width: 38px; height: 38px; background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); text-decoration: none; transition: all 0.3s ease; font-size: 1rem; }
+        .social-nav a:hover { background: var(--accent); color: var(--bg-deep); border-color: var(--accent); transform: translateY(-2px); }
+
+        /* SECCIÓN PRINCIPAL DE CBEATS */
+        .cbeats-container {
+            max-width: 900px; margin: 0 auto; padding: 12rem 6% 6rem; position: relative; z-index: 10;
+        }
+        .cbeats-header {
+            text-align: center; margin-bottom: 4rem;
+        }
+        .cbeats-header h1 {
+            font-size: clamp(3rem, 4.5vw, 4.5rem); font-weight: 800; margin-bottom: 1rem; letter-spacing: -1px;
+        }
+        .cbeats-header h1 span { color: var(--accent); text-shadow: 0 0 25px var(--accent-glow); }
+        .cbeats-header p {
+            font-size: 1.2rem; color: var(--text-muted); font-weight: 600;
+        }
+
+        /* LISTA DE CANCIONES */
+        .songs-list {
+            display: flex; flex-direction: column; gap: 1.8rem;
+        }
+        .song-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 2rem 2.5rem; display: flex; align-items: center; justify-content: space-between;
+            box-shadow: var(--glass-shadow); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); gap: 2rem;
+        }
+        .song-card:hover {
+            border-color: var(--glass-border-hover); background: var(--glass-bg-hover); transform: translateY(-4px);
+        }
+        .song-info h3 {
+            font-size: 1.4rem; margin-bottom: 0.4rem; color: var(--text-main);
+        }
+        .song-info p {
+            color: var(--text-muted); font-size: 1rem; font-weight: 600;
+        }
+
+        /* ACCIONES (ENLACES Y LIKE) */
+        .song-actions {
+            display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+        }
+        .platform-btn {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main);
+            padding: 0.6rem 1.2rem; border-radius: 50px; text-decoration: none; font-size: 0.9rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s ease;
+        }
+        .platform-btn:hover {
+            background: var(--accent); color: var(--bg-deep); border-color: var(--accent); transform: translateY(-2px);
+        }
+        .platform-btn.youtube i { color: #ff0000; }
+        .platform-btn.apple i { color: #fa243c; }
+        .platform-btn.spotify i { color: #1ed760; }
+        .platform-btn:hover i { color: inherit; }
+
+        /* BOTÓN DE ME GUSTA */
+        .like-btn {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main);
+            width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s ease; font-size: 1.1rem;
+        }
+        .like-btn:hover {
+            background: var(--accent-glow); border-color: var(--accent); transform: scale(1.1);
+        }
+        .like-btn.liked {
+            background: #ff3b30; border-color: #ff3b30; color: #ffffff; box-shadow: 0 0 15px rgba(255, 59, 48, 0.5);
+        }
+
+        /* WIDGET DE CHAT */
+        .chat-widget { position: fixed; bottom: 35px; right: 35px; z-index: 9999; font-family: inherit; }
+        .chat-btn { background-color: var(--accent); color: var(--bg-deep); width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: none; transition: transform 0.3s; }
+        .chat-btn:hover { transform: scale(1.1); background-color: var(--text-main); }
+        .chat-box { position: absolute; bottom: 85px; right: 0; width: 380px; background: var(--glass-bg); backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); display: none; flex-direction: column; overflow: hidden; z-index: 10000; }
+        .chat-box.active { display: flex; }
+        .chat-header { background: var(--glass-bg-hover); padding: 1.2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); }
+        .chat-header h4 { font-family: 'Syne', sans-serif; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; color: var(--text-main); }
+        .chat-header h4 i { color: var(--accent); }
+        .chat-close { background: none; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; }
+        .chat-body { padding: 1.2rem; height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 1rem; font-weight: 600; }
+        .message { padding: 12px 16px; border-radius: 14px; max-width: 85%; line-height: 1.5; }
+        .message.bot { background: var(--accent-glow); border: 1px solid var(--glass-border); color: var(--text-main); align-self: flex-start; }
+        .message.user { background: var(--accent); color: var(--bg-deep); align-self: flex-end; font-weight: 600; }
+        .chat-footer { padding: 1rem; border-top: 1px solid var(--glass-border); display: flex; gap: 10px; background: var(--glass-bg); }
+        .chat-input { flex: 1; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 50px; padding: 0.8rem 1.2rem; color: var(--text-main); font-size: 0.95rem; font-weight: 600; outline: none; font-family: inherit; }
+        .chat-input::placeholder { color: var(--text-muted); }
+        .chat-send { background: var(--accent); color: var(--bg-deep); border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+
+        footer { border-top: 1px solid var(--glass-border); padding: 3.5rem 8%; text-align: center; color: var(--text-muted); font-size: 1.05rem; font-weight: 600; background: var(--glass-bg); backdrop-filter: blur(15px); margin-top: 5rem; position: relative; z-index: 10; }
+
+        @media (max-width: 1100px) {
+            header { display: flex; justify-content: space-between; }
+            .nav-right-group { display: none; }
+            .song-card { flex-direction: column; align-items: flex-start; }
+            .song-actions { width: 100%; justify-content: space-between; }
+        }
+    </style>
+    <script>
+        if (localStorage.getItem('capitalLeafTheme') === 'light') {
+            window.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('light-mode');
+                const logoLeaf = document.getElementById('logoLeaf');
+                const logoText = document.getElementById('logoText');
+                const themeIcon = document.getElementById('themeIcon');
+                if(logoLeaf) logoLeaf.src = "hoja de maple azul.jpg";
+                if(logoText) logoText.src = "logo capital leaf oscuro.png";
+                if(themeIcon) { themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun'); }
+            });
+        }
+    </script>
+</head>
+<body>
+    <audio autoplay loop>
+        <source src="cancion-fondo.mp3" type="audio/mp3">
+        Tu navegador no soporta elementos de audio.
+    </audio>
+
+    <div class="video-background">
+        <video autoplay muted loop playsinline>
+            <source src="video fondo.mp4" type="video/mp4">
+            Tu navegador no soporta videos HTML5.
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <!-- HEADER: LOGO A LA IZQUIERDA / APARTADOS A LA DERECHA -->
+    <header>
+        <div class="logo-wrapper">
+            <a href="index.html" class="logo-container">
+                <img src="hoja de mpale roja.png" alt="Maple Leaf" class="logo-icon" id="logoLeaf">
+                <div class="logo-text-wrapper">
+                    <img src="letras capital leaf logo pagina.png" alt="Capital Leaf Co" id="logoText">
+                </div>
+            </a>
+        </div>
+        <div class="nav-right-group">
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="historia.html">Nuestra Historia</a></li>
+                    <li><a href="servicios.html">Servicios</a></li>
+                    <li><a href="portafolio.html">Portafolio</a></li>
+                    <li><a href="pedido.html">Realizar Pedido</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                    <li><a href="cbeats.html" class="active">CBeats</a></li>
+                </ul>
+            </nav>
+            <div class="social-nav">
+                <a href="https://www.instagram.com/capital_leaf.co?igsh=eXFva3A1MXcycjZo&utm_source=qr" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.facebook.com/share/1FZAsnntvP/?mibextid=wwXIfr" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+            </div>
+            <button class="theme-toggle-btn" id="themeToggle" title="Cambiar Modo"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+        </div>
+        <div class="nav-indicator" id="navIndicator"></div>
+    </header>
+
+    <main class="cbeats-container apple-fade-in">
+        <div class="cbeats-header">
+            <h1>C<span>Beats</span></h1>
+            <p>La selección sonora oficial que impulsa nuestro estudio creativo. Escúchanos en tu plataforma favorita.</p>
+        </div>
+
+        <div class="songs-list">
+            <!-- CANCIÓN 1 -->
+            <div class="song-card">
+                <div class="song-info">
+                    <h3>Hotline Bling</h3>
+                    <p>Drake</p>
+                </div>
+                <div class="song-actions">
+                    <a href="https://www.youtube.com" target="_blank" class="platform-btn youtube"><i class="fa-brands fa-youtube"></i> YouTube</a>
+                    <a href="https://www.apple.com/apple-music/" target="_blank" class="platform-btn apple"><i class="fa-brands fa-apple"></i> Apple Music</a>
+                    <a href="https://open.spotify.com" target="_blank" class="platform-btn spotify"><i class="fa-brands fa-spotify"></i> Spotify</a>
+                    <button class="like-btn" title="Me gusta" onclick="toggleLike(this)"><i class="fa-solid fa-heart"></i></button>
+                </div>
+            </div>
+
+            <!-- CANCIÓN 2 -->
+            <div class="song-card">
+                <div class="song-info">
+                    <h3>Astroworld Vibe</h3>
+                    <p>Capital Leaf Selection</p>
+                </div>
+                <div class="song-actions">
+                    <a href="https://www.youtube.com" target="_blank" class="platform-btn youtube"><i class="fa-brands fa-youtube"></i> YouTube</a>
+                    <a href="https://www.apple.com/apple-music/" target="_blank" class="platform-btn apple"><i class="fa-brands fa-apple"></i> Apple Music</a>
+                    <a href="https://open.spotify.com" target="_blank" class="platform-btn spotify"><i class="fa-brands fa-spotify"></i> Spotify</a>
+                    <button class="like-btn" title="Me gusta" onclick="toggleLike(this)"><i class="fa-solid fa-heart"></i></button>
+                </div>
+            </div>
+
+            <!-- CANCIÓN 3 -->
+            <div class="song-card">
+                <div class="song-info">
+                    <h3>Vanguard Soundscape</h3>
+                    <p>Creative Studio Mix</p>
+                </div>
+                <div class="song-actions">
+                    <a href="https://www.youtube.com" target="_blank" class="platform-btn youtube"><i class="fa-brands fa-youtube"></i> YouTube</a>
+                    <a href="https://www.apple.com/apple-music/" target="_blank" class="platform-btn apple"><i class="fa-brands fa-apple"></i> Apple Music</a>
+                    <a href="https://open.spotify.com" target="_blank" class="platform-btn spotify"><i class="fa-brands fa-spotify"></i> Spotify</a>
+                    <button class="like-btn" title="Me gusta" onclick="toggleLike(this)"><i class="fa-solid fa-heart"></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="chat-widget">
+        <button class="chat-btn" id="chatToggle"><i class="fa-solid fa-comments"></i></button>
+        <div class="chat-box" id="chatBox">
+            <div class="chat-header"><h4><i class="fa-solid fa-seedling"></i> Caleaf</h4><button class="chat-close" id="chatClose"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="chat-body" id="chatBody"><div class="message bot">¡Hola! Soy Caleaf. ¿En qué te ayudo hoy?</div></div>
+            <div class="chat-footer"><input type="text" class="chat-input" id="chatInput" placeholder="Escribe tu duda..."><button class="chat-send" id="chatSend"><i class="fa-solid fa-paper-plane"></i></button></div>
+        </div>
+    </div>
+
+    <footer><p>&copy; 2026 Capital Leaf Studio. Todos los derechos reservados.</p></footer>
+
+    <script>
+        function toggleLike(btn) {
+            btn.classList.toggle('liked');
+        }
+
+        let lastScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        let scaleTimer = null;
+
+        window.addEventListener('scroll', () => {
+            let st = window.pageYOffset || document.documentElement.scrollTop;
+            let scrollDiff = st - lastScrollTop;
+            let scaleXValue = 1 + Math.min(Math.abs(scrollDiff) * 0.0015, 0.04); 
+
+            const stretchyElements = document.querySelectorAll('.cbeats-container');
+            stretchyElements.forEach(el => {
+                el.style.transform = `scaleX(${scaleXValue})`;
+                el.style.transition = 'transform 0.1s ease-out';
+            });
+
+            clearTimeout(scaleTimer);
+            scaleTimer = setTimeout(() => {
+                stretchyElements.forEach(el => {
+                    el.style.transform = 'scaleX(1)';
+                    el.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+                });
+            }, 80);
+
+            lastScrollTop = st <= 0 ? 0 : st;
+        }, false);
+
+        const indicator = document.getElementById('navIndicator');
+        const allNavLinks = document.querySelectorAll('.nav-links a');
+        const headerEl = document.querySelector('header');
+        function updateIndicator(el) {
+            const headerRect = headerEl.getBoundingClientRect();
+            const linkRect = el.getBoundingClientRect();
+            indicator.style.left = `${linkRect.left - headerRect.left}px`;
+            indicator.style.width = `${linkRect.width}px`;
+            indicator.style.bottom = `0px`;
+        }
+        const activeLink = document.querySelector('.nav-links a.active');
+        if (activeLink) setTimeout(() => updateIndicator(activeLink), 50);
+        allNavLinks.forEach(link => {
+            link.addEventListener('mouseenter', (e) => updateIndicator(e.target));
+            link.addEventListener('mouseleave', () => { if (activeLink) updateIndicator(activeLink); });
+        });
+
+        const themeToggle = document.getElementById('themeToggle');
+        const logoLeaf = document.getElementById('logoLeaf');
+        const logoText = document.getElementById('logoText');
+        const themeIcon = document.getElementById('themeIcon');
+        if (localStorage.getItem('capitalLeafTheme') === 'light') {
+            window.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add('light-mode');
+                if(logoLeaf) logoLeaf.src = "hoja de maple azul.jpg";
+                if(logoText) logoText.src = "logo capital leaf oscuro.png";
+                if(themeIcon) { themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun'); }
+            });
+        }
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            if (document.body.classList.contains('light-mode')) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                logoLeaf.src = "hoja de maple azul.png";
+                logoText.src = "logo capital leaf oscuro.png";
+                localStorage.setItem('capitalLeafTheme', 'light');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                logoLeaf.src = "hoja de mpale roja.png";
+                logoText.src = "letras capital leaf logo pagina.png";
+                localStorage.setItem('capitalLeafTheme', 'dark');
+            }
+            if (activeLink) setTimeout(() => updateIndicator(activeLink), 100);
+        });
+
+        const chatToggle = document.getElementById('chatToggle'), chatClose = document.getElementById('chatClose'), chatBox = document.getElementById('chatBox'), chatBody = document.getElementById('chatBody'), chatInput = document.getElementById('chatInput'), chatSend = document.getElementById('chatSend');
+        chatToggle.addEventListener('click', () => chatBox.classList.toggle('active'));
+        chatClose.addEventListener('click', () => chatBox.classList.remove('active'));
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div'); msgDiv.classList.add('message', sender); msgDiv.textContent = text;
+            chatBody.appendChild(msgDiv); chatBody.scrollTop = chatBody.scrollHeight;
+        }
+        function processInput() {
+            const text = chatInput.value.trim();
+            if (text !== '') { addMessage(text, 'user'); chatInput.value = ''; setTimeout(() => addMessage("¡Caleaf para servirte! Visita 'Realizar Pedido'.", 'bot'), 600); }
+        }
+        chatSend.addEventListener('click', processInput);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') processInput(); });
+    </script>
+</body>
+</html>
